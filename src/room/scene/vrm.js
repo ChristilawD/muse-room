@@ -125,8 +125,8 @@ export async function loadVRM(buffer) {
         set('rightUpperArm', 0, -swing * 0.7, 1.25)
         wantLift = Math.abs(Math.sin(t * 7)) * 0.02 * moving
       } else if (mode === 'wave') {
-        set('rightUpperArm', 0, 0, -1.35)
-        set('rightLowerArm', 0, 0, Math.sin(t * 9) * 0.45)
+        set('rightUpperArm', 0, 0, -1.25 + Math.sin(t * 9) * 0.12)
+        set('rightLowerArm', 0, 0, -0.25 + Math.sin(t * 9) * 0.55)
         set('head', 0, Math.sin(t * 0.6) * 0.1, 0.06)
       } else if (mode === 'dance') {
         const beat = (t * 112) / 60
@@ -135,8 +135,8 @@ export async function loadVRM(buffer) {
         set('hips', 0, Math.sin(beat * Math.PI) * 0.35, Math.sin(beat * Math.PI * 2) * 0.08)
         set('leftUpperArm', 0, 0, 1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
         set('rightUpperArm', 0, 0, -1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
-        set('leftLowerArm', 0, 0, -0.4 + Math.sin(beat * Math.PI * 4) * 0.3)
-        set('rightLowerArm', 0, 0, 0.4 - Math.sin(beat * Math.PI * 4) * 0.3)
+        set('leftLowerArm', 0, 0, 0.55 + Math.sin(beat * Math.PI * 2) * 0.45)
+        set('rightLowerArm', 0, 0, -0.55 + Math.sin(beat * Math.PI * 2) * 0.45)
         set('leftUpperLeg', Math.sin(beat * Math.PI) * 0.25)
         set('rightUpperLeg', -Math.sin(beat * Math.PI) * 0.25)
         heading += dt * Math.sin(beat * Math.PI) * 1.2
