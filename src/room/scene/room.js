@@ -490,7 +490,16 @@ export function makeRoom(
       return avatar.name
     },
     /** The character from every side, as a picture to compare with those it was made from. */
-    picture: () => proofSheet(renderer, resident.look, scene.environment),
+    picture() {
+      if (!avatar) return proofSheet(renderer, resident.look, scene.environment)
+      // A VRM resident: a picture of the room as it stands, drawn fresh so the canvas can be copied.
+      draw(0)
+      const canvas = document.createElement('canvas')
+      canvas.width = renderer.domElement.width
+      canvas.height = renderer.domElement.height
+      canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
+      return canvas
+    },
     dispose() {
       if (gone) return
       api.play(false)
