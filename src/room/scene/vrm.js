@@ -31,6 +31,16 @@ export async function loadVRM(buffer) {
       thing.castShadow = true
       thing.receiveShadow = true
       thing.frustumCulled = false
+      // The room's warm light turns silver-grey hair and tails blonde; a
+      // cool tint on those materials keeps them silver.
+      const materials = Array.isArray(thing.material)
+        ? thing.material
+        : [thing.material]
+      for (const material of materials) {
+        if (/hair|tail/i.test(material.name ?? '') && material.color) {
+          material.color.setRGB(0.86, 0.92, 1.06)
+        }
+      }
     }
   })
 
