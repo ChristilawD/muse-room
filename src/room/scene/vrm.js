@@ -125,7 +125,7 @@ export async function loadVRM(buffer) {
         set('rightUpperArm', 0, -swing * 0.7, 1.25)
         wantLift = Math.abs(Math.sin(t * 7)) * 0.02 * moving
       } else if (mode === 'wave') {
-        set('rightUpperArm', 0, 0, 2.75)
+        set('rightUpperArm', 0, 0, -1.35)
         set('rightLowerArm', 0, 0, Math.sin(t * 9) * 0.45)
         set('head', 0, Math.sin(t * 0.6) * 0.1, 0.06)
       } else if (mode === 'dance') {
@@ -133,8 +133,8 @@ export async function loadVRM(buffer) {
         const bounce = Math.abs(Math.sin(beat * Math.PI))
         wantLift = bounce * 0.07
         set('hips', 0, Math.sin(beat * Math.PI) * 0.35, Math.sin(beat * Math.PI * 2) * 0.08)
-        set('leftUpperArm', 0, 0, -2.4 + Math.sin(beat * Math.PI * 2) * 0.5)
-        set('rightUpperArm', 0, 0, 2.4 - Math.sin(beat * Math.PI * 2) * 0.5)
+        set('leftUpperArm', 0, 0, 1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
+        set('rightUpperArm', 0, 0, -1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
         set('leftLowerArm', 0, 0, -0.4 + Math.sin(beat * Math.PI * 4) * 0.3)
         set('rightLowerArm', 0, 0, 0.4 - Math.sin(beat * Math.PI * 4) * 0.3)
         set('leftUpperLeg', Math.sin(beat * Math.PI) * 0.25)
@@ -142,15 +142,15 @@ export async function loadVRM(buffer) {
         heading += dt * Math.sin(beat * Math.PI) * 1.2
       } else if (mode === 'stretch') {
         const lean = Math.sin(Math.min(1, age / 2.5) * Math.PI)
-        set('leftUpperArm', 0, 0, -2.95)
-        set('rightUpperArm', 0, 0, 2.95)
+        set('leftUpperArm', 0, 0, 1.45)
+        set('rightUpperArm', 0, 0, -1.45)
         set('spine', -0.12 * lean, 0, Math.sin(t * 0.9) * 0.14 * lean)
         set('head', -0.25 * lean)
         wantLift = 0.03 * lean
       } else if (mode === 'spin') {
         heading += dt * 5.5
-        set('leftUpperArm', 0, 0, -1.55)
-        set('rightUpperArm', 0, 0, 1.55)
+        set('leftUpperArm', 0, 0, -0.25)
+        set('rightUpperArm', 0, 0, 0.25)
         set('head', -0.12)
         wantLift = 0.02
       } else if (mode === 'read' || mode === 'work') {
@@ -169,8 +169,8 @@ export async function loadVRM(buffer) {
         set('rightLowerArm', 0, 0.55, 0.15)
       } else if (mode === 'sleep') {
         wantLie = 1
-        set('leftUpperArm', 0, 0, -0.35)
-        set('rightUpperArm', 0, 0, 0.35)
+        set('leftUpperArm', 0, 0, -1.1)
+        set('rightUpperArm', 0, 0, 1.1)
         set('head', 0, 0.25, 0)
       } else {
         // Idle: breathing, a sway, looking about.
