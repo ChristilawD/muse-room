@@ -106,3 +106,25 @@ test('names from a file are shown without control characters', () => {
   // eslint-disable-next-line no-control-regex
   assert.doesNotMatch(problems.join(), /[\u0000-\u001f\u007f-\u009f]/)
 })
+
+test('a picture pattern is carried in the file, and only in the file', () => {
+  const file = JSON.parse(read(FILES.wizard))
+  const material = Object.values(file.materials).find((m) => m.pattern)
+  const tiny = 'data:image/webp;base64,UklGRg=='
+  material.pattern = { style: 'image', colour: '#334455', size: 0.3, image: tiny }
+  assert.deepEqual(character.readCharacter(file).problems, [])
+  for (const image of [
+    'https://example.com/fabric.webp',
+    'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    `data:image/webp;base64,${'A'.repeat(24_001)}`,
+    undefined,
+  ]) {
+    material.pattern = { style: 'image', colour: '#334455', size: 0.3, image }
+    assert.ok(
+      character.readCharacter(file).problems.some((problem) => problem.includes('pattern')),
+      String(image).slice(0, 40),
+    )
+  }
+  material.pattern = { style: 'stars', colour: '#334455', size: 0.3, image: tiny }
+  assert.ok(character.readCharacter(file).problems.some((problem) => problem.includes('image')))
+})

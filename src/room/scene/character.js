@@ -6,9 +6,19 @@ export const FORMAT = 'botdeck-character/1'
 export const JOINTS = ['body', 'head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'held']
 export const MODES = ['idle', 'walk', 'wave', 'dance', 'work', 'sleep', 'stretch', 'spin', 'read']
 export const FINISHES = ['fur', 'plush', 'cloth', 'smooth', 'shiny', 'glass', 'glow']
-export const PATTERNS = ['stripes', 'hoops', 'spots', 'checks', 'clouds', 'stars', 'hearts', 'knit']
+export const PATTERNS = [
+  'stripes',
+  'hoops',
+  'spots',
+  'checks',
+  'clouds',
+  'stars',
+  'hearts',
+  'knit',
+  'image',
+]
 export const OUTLINES = ['circle', 'star', 'heart', 'cloud']
-export const LIMITS = { parts: 120, bytes: 50_000, points: 60, triangles: 1_500_000 }
+export const LIMITS = { parts: 120, bytes: 50_000, points: 60, triangles: 1_500_000, image: 24_000 }
 const OTHER = { leftArm: 'rightArm', rightArm: 'leftArm', leftLeg: 'rightLeg', rightLeg: 'leftLeg' }
 
 const num = (min, max, fallback) => ({ is: 'number', min, max, fallback })
@@ -178,6 +188,17 @@ export function readCharacter(raw) {
         isColour(value)
           ? value.toLowerCase()
           : bad(where, `It has to be a colour like "#6c80a0", not ${text(value)}.`),
+      // A picture carried in the file itself. A web address would send the browser
+      // somewhere else, and SVG can carry script, so neither is allowed.
+      image: () =>
+        typeof value === 'string' &&
+        value.length <= LIMITS.image &&
+        /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+          ? value
+          : bad(
+              where,
+              `It has to be a small PNG, JPEG or WebP picture inside the file, as data:image/webp;base64,... and up to ${LIMITS.image / 1000} thousand characters. A web address will not work.`,
+            ),
       name: () =>
         typeof value === 'string' && /^[\w -]{1,40}$/.test(value)
           ? value
@@ -300,8 +321,9 @@ export function readCharacter(raw) {
         pattern: {
           ...group({
             style: words(PATTERNS),
-            colour: { is: 'colour' },
+            colour: { is: 'colour', fallback: '#ffffff' },
             size: num(0.01, 0.4, 0.08),
+            image: { is: 'image', optional: true },
           }),
           optional: true,
         },
@@ -312,8 +334,12 @@ export function readCharacter(raw) {
     if (m.finish === 'fur') m.length ??= 0.022
     else if (m.finish === 'plush') m.length ??= 0.007
     else if (m.length !== undefined) bad(`${where}.length`, 'Only fur and plush have a length.')
-    if (m.pattern && !['cloth', 'smooth'].includes(m.finish))
-      bad(`${where}.pattern`, 'Only cloth and smooth can have a pattern.')
+    if (m.pattern && !['cloth', 'smooth', 'shiny'].includes(m.finish))
+      bad(`${where}.pattern`, 'Only cloth, smooth and shiny can have a pattern.')
+    if (m.pattern?.style === 'image' && !m.pattern.image)
+      bad(`${where}.pattern.image`, 'A pattern with style "image" needs an "image".')
+    if (m.pattern?.image && m.pattern.style !== 'image')
+      bad(`${where}.pattern.image`, 'An "image" only goes with style "image".')
     materials[name] = m
   }
   out.materials = materials

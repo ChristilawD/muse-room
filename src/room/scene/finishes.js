@@ -92,7 +92,7 @@ export const finishOf = {
     if (m.finish === 'glass') return glass(m)
     if (m.finish === 'glow')
       return new THREE.MeshBasicMaterial({ color: m.colour, toneMapped: false })
-    if (m.finish === 'shiny')
+    if (m.finish === 'shiny' && !m.pattern)
       return new THREE.MeshPhysicalMaterial({
         color: m.colour,
         roughness: 0.25,
@@ -111,11 +111,32 @@ export const finishOf = {
       (c, w, h) => {
         c.fillStyle = m.colour
         c.fillRect(0, 0, w, h)
-        if (m.pattern) drawPattern(c, w, m.pattern)
-        if (m.finish === 'cloth') grain(c, w, h, 0.09, 14000)
+        if (m.pattern && m.pattern.style !== 'image') drawPattern(c, w, m.pattern)
+        if (m.finish === 'cloth' && m.pattern?.style !== 'image') grain(c, w, h, 0.09, 14000)
       },
       { repeat: [1, 1] },
     )
+    if (m.pattern?.style === 'image' && m.pattern.image) {
+      // Mirrored repeats hide the joins where the picture tiles.
+      map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping
+      const picture = new Image()
+      picture.onload = () => {
+        const c = map.image.getContext('2d')
+        const scale = Math.max(256 / picture.width, 256 / picture.height)
+        const [w, h] = [picture.width * scale, picture.height * scale]
+        c.drawImage(picture, (256 - w) / 2, (256 - h) / 2, w, h)
+        map.needsUpdate = true
+      }
+      // If it will not decode, the plain colour underneath stays.
+      picture.src = m.pattern.image
+    }
+    if (m.finish === 'shiny')
+      return new THREE.MeshPhysicalMaterial({
+        map,
+        roughness: 0.35,
+        clearcoat: 0.6,
+        side: THREE.DoubleSide,
+      })
     return new THREE.MeshStandardMaterial({ map, roughness: 1, side: THREE.DoubleSide })
   },
   /** Words in one colour with nothing behind them, stretched a little to fill the space they are given. */

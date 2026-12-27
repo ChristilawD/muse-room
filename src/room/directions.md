@@ -73,11 +73,13 @@ Give each material a name of your own, then use that name in the parts.
 | `plush`  | Velvet, fleece, a soft toy                          | `length`: 0.004 to 0.012                         |
 | `cloth`  | Cotton, wool, denim                                 | `pattern`                                        |
 | `smooth` | Felt, matt plastic, leather, skin                   | `pattern`                                        |
-| `shiny`  | Glossy plastic, metal, patent shoes, glasses frames |                                                  |
+| `shiny`  | Glossy plastic, metal, patent shoes, glasses frames | `pattern`                                        |
 | `glass`  | See-through, with a bright edge                     | `second`: the colour low down                    |
 | `glow`   | Always bright, like a light                         |                                                  |
 
-`"pattern": { "style": "stripes", "colour": "#ffffff", "size": 0.08 }`. Styles: `stripes` (up and down), `hoops` (round the body), `spots`, `checks`, `clouds`, `stars`, `hearts`, `knit`. `size` is the width of one repeat. For knitted clothes, use `knit` with a colour slightly darker than the cloth, and a size of about 0.1.
+`"pattern": { "style": "stripes", "colour": "#ffffff", "size": 0.08 }`. Styles: `stripes` (up and down), `hoops` (round the body), `spots`, `checks`, `clouds`, `stars`, `hearts`, `knit`, `image`. `size` is the width of one repeat. For knitted clothes, use `knit` with a colour slightly darker than the cloth, and a size of about 0.1.
+
+With `"style": "image"`, add `"image"` holding a small picture inside the file itself, like `"image": "data:image/webp;base64,..."`: a square crop of real fabric, hair or fur from the character's picture, about 256 pixels and up to 24 thousand characters. It tiles mirrored, so a crop with no strong direction works best, and `size` of 0.25 to 0.4 keeps one repeat large. Set the material `colour` to the picture's main colour, which shows while it loads. A web address will not work: nothing is fetched. The picture counts towards the 50 KB limit, so one or two small crops is the budget.
 
 Fur is slow to draw. Use it for the body, and use `plush` or `cloth` for small things.
 
