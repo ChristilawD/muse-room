@@ -101,6 +101,7 @@ export async function loadVRM(buffer) {
       let wantLift = 0
       let wantLie = 0
       let moving = 0
+      let curl = 0.38 // relaxed fingers, not stiff T-pose paddles
 
       if (mode === 'walk') {
         const [x, z] = SPOTS[spot]
@@ -125,8 +126,9 @@ export async function loadVRM(buffer) {
         set('rightUpperArm', 0, -swing * 0.7, 1.25)
         wantLift = Math.abs(Math.sin(t * 7)) * 0.02 * moving
       } else if (mode === 'wave') {
-        set('rightUpperArm', 0, 0, -1.25 + Math.sin(t * 9) * 0.12)
-        set('rightLowerArm', 0, 0, -0.25 + Math.sin(t * 9) * 0.55)
+        curl = 0.06 // open hand
+        set('rightUpperArm', 0, 0, -1.05 + Math.sin(t * 9) * 0.1)
+        set('rightLowerArm', 0, 0, -0.5 + Math.sin(t * 9) * 0.6)
         set('head', 0, Math.sin(t * 0.6) * 0.1, 0.06)
       } else if (mode === 'dance') {
         const beat = (t * 112) / 60
@@ -154,6 +156,7 @@ export async function loadVRM(buffer) {
         set('head', -0.12)
         wantLift = 0.02
       } else if (mode === 'read' || mode === 'work') {
+        curl = mode === 'work' ? 0.45 + Math.sin(t * 11) * 0.12 : 0.55
         // Sitting on the rug with a book, or a laptop that is not there yet.
         wantLift = -0.52
         set('leftUpperLeg', -1.45, 0.25, 0)
@@ -168,6 +171,7 @@ export async function loadVRM(buffer) {
         set('leftLowerArm', 0, -0.55, -0.15)
         set('rightLowerArm', 0, 0.55, 0.15)
       } else if (mode === 'sleep') {
+        curl = 0.25
         wantLie = 1
         set('leftUpperArm', 0, 0, -1.1)
         set('rightUpperArm', 0, 0, 1.1)
@@ -179,6 +183,17 @@ export async function loadVRM(buffer) {
         set('head', Math.sin(t * 0.45) * 0.05, Math.sin(t * 0.6) * 0.2, Math.sin(t * 0.5) * 0.03)
         set('leftUpperArm', 0, Math.sin(t * 1.6) * 0.04, -1.25)
         set('rightUpperArm', 0, -Math.sin(t * 1.6) * 0.04, 1.25)
+      }
+
+      for (const side of ['left', 'right']) {
+        const sign = side === 'left' ? -1 : 1
+        set(side + 'Hand', 0, 0, sign * 0.08)
+        for (const finger of ['Thumb', 'Index', 'Middle', 'Ring', 'Little']) {
+          const less = finger === 'Thumb' ? 0.55 : 1
+          set(side + finger + 'Proximal', 0, 0, sign * curl * 0.8 * less)
+          set(side + finger + 'Intermediate', 0, 0, sign * curl * less)
+          set(side + finger + 'Distal', 0, 0, sign * curl * 0.7 * less)
+        }
       }
 
       // Ease every bone towards where this mode wants it.
