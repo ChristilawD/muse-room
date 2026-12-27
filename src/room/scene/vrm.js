@@ -43,6 +43,40 @@ export async function loadVRM(buffer) {
   vrm.scene.position.y = -box.min.y * scale
   group.add(vrm.scene)
 
+  // A book for reading and a laptop for working, held at lap height.
+  const prop = (build) => {
+    const thing = new THREE.Group()
+    build(thing)
+    thing.position.set(0, 0.3, 0.3)
+    thing.rotation.x = -0.45
+    thing.visible = false
+    group.add(thing)
+    return thing
+  }
+  const slab = (w, h, d, colour, x = 0, y = 0, z = 0, rz = 0) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color: colour, roughness: 0.8 }),
+    )
+    mesh.position.set(x, y, z)
+    mesh.rotation.z = rz
+    mesh.castShadow = true
+    return mesh
+  }
+  const book = prop((thing) => {
+    thing.add(slab(0.17, 0.012, 0.24, '#f3ead8', -0.082, 0, 0, 0.16))
+    thing.add(slab(0.17, 0.012, 0.24, '#f3ead8', 0.082, 0, 0, -0.16))
+    thing.add(slab(0.36, 0.008, 0.26, '#5b3a8c', 0, -0.012, 0))
+  })
+  const laptop = prop((thing) => {
+    thing.add(slab(0.34, 0.015, 0.24, '#2c2c34'))
+    const screen = slab(0.34, 0.23, 0.012, '#2c2c34', 0, 0.1, -0.13)
+    screen.rotation.x = -0.35
+    const glow = slab(0.31, 0.2, 0.004, '#bcd6ff', 0, 0.1, -0.122)
+    glow.rotation.x = -0.35
+    thing.add(screen, glow)
+  })
+
   const bone = (name) => vrm.humanoid?.getNormalizedBoneNode(name)
   const NAMES = [
     'hips',
@@ -68,6 +102,7 @@ export async function loadVRM(buffer) {
   let heading = 0.35
   let lift = 0
   let lie = 0
+  let home = null
 
   const turn = (from, to, most) => {
     let d = (to - from) % (Math.PI * 2)
@@ -83,6 +118,7 @@ export async function loadVRM(buffer) {
       if (next === mode) return
       mode = next
       since = t
+      if (mode === 'sleep') home = { x: group.position.x, z: group.position.z, heading }
       if (mode === 'walk')
         spot = (spot + 1 + Math.floor(Math.random() * (SPOTS.length - 1))) % SPOTS.length
     },
@@ -104,6 +140,7 @@ export async function loadVRM(buffer) {
       let curl = 0.38 // relaxed fingers, not stiff T-pose paddles
       let wrist = [0, 0] // [left, right] wrist flap, radians
 
+      if (mode === 'sleep') home = { x: group.position.x, z: group.position.z, heading }
       if (mode === 'walk') {
         const [x, z] = SPOTS[spot]
         const dx = x - group.position.x
@@ -135,14 +172,20 @@ export async function loadVRM(buffer) {
       } else if (mode === 'dance') {
         const beat = (t * 112) / 60
         const bounce = Math.abs(Math.sin(beat * Math.PI))
-        wantLift = bounce * 0.07
-        set('hips', 0, Math.sin(beat * Math.PI) * 0.35, Math.sin(beat * Math.PI * 2) * 0.08)
-        set('leftUpperArm', 0, 0, 1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
-        set('rightUpperArm', 0, 0, -1.15 + Math.sin(beat * Math.PI * 2) * 0.45)
-        set('leftLowerArm', 0, 0, 0.55 + Math.sin(beat * Math.PI * 2) * 0.45)
-        set('rightLowerArm', 0, 0, -0.55 + Math.sin(beat * Math.PI * 2) * 0.45)
-        set('leftUpperLeg', Math.sin(beat * Math.PI) * 0.25)
-        set('rightUpperLeg', -Math.sin(beat * Math.PI) * 0.25)
+        wantLift = bounce * 0.05 - 0.02
+        const sway = Math.sin(beat * Math.PI)
+        set('hips', 0, sway * 0.35, sway * 0.1)
+        set('chest', 0, -sway * 0.2, 0)
+        set('head', Math.sin(beat * Math.PI * 2) * 0.08, sway * 0.25, sway * 0.12)
+        // Arms alternate, elbows always bent: a groove, not a jumping jack.
+        set('leftUpperArm', 0, 0, 0.95 + sway * 0.55)
+        set('rightUpperArm', 0, 0, -0.95 + sway * 0.55)
+        set('leftLowerArm', 0, 0, 0.75 + Math.cos(beat * Math.PI) * 0.35)
+        set('rightLowerArm', 0, 0, -0.75 + Math.cos(beat * Math.PI) * 0.35)
+        set('leftUpperLeg', sway * 0.3)
+        set('rightUpperLeg', -sway * 0.3)
+        set('leftLowerLeg', 0.25 + bounce * 0.3)
+        set('rightLowerLeg', 0.25 + bounce * 0.3)
         heading += dt * Math.sin(beat * Math.PI) * 1.2
         wrist = [Math.sin(beat * Math.PI * 2 - 0.7) * 0.4, Math.sin(beat * Math.PI * 2 - 0.7) * 0.4]
       } else if (mode === 'stretch') {
@@ -169,10 +212,10 @@ export async function loadVRM(buffer) {
         set('head', 0.42, mode === 'read' ? Math.sin(t * 0.4) * 0.08 : 0)
         set('spine', 0.14)
         const type = mode === 'work' ? Math.sin(t * 11) * 0.06 : 0
-        set('leftUpperArm', 0, -0.85 + type, -0.55)
-        set('rightUpperArm', 0, 0.85 + type, 0.55)
-        set('leftLowerArm', 0, -0.55, -0.15)
-        set('rightLowerArm', 0, 0.55, 0.15)
+        set('leftUpperArm', 0, -0.6 + type, -0.4)
+        set('rightUpperArm', 0, 0.6 + type, 0.4)
+        set('leftLowerArm', 0, -0.95, -0.2)
+        set('rightLowerArm', 0, 0.95, 0.2)
       } else if (mode === 'sleep') {
         curl = 0.25
         wantLie = 1
@@ -214,8 +257,23 @@ export async function loadVRM(buffer) {
       }
       lift += (wantLift - lift) * blend
       lie += (wantLie - lie) * (1 - Math.exp(-dt * 2.5))
-      group.position.y = lift + lie * 0.1
-      group.rotation.set(-lie * (Math.PI / 2), heading, 0, 'YXZ')
+      if (home && lie > 0.001) {
+        // Slide into the bed (2.46, 1.36) as she lies down, and back out on waking.
+        group.position.x = home.x + (2.46 - home.x) * lie
+        group.position.z = home.z + (1.55 - home.z) * lie
+        group.position.y = lift + lie * 0.55
+        group.rotation.set(-lie * (Math.PI / 2), home.heading * (1 - lie), 0, 'YXZ')
+      } else {
+        if (home) {
+          group.position.x = home.x
+          group.position.z = home.z
+          home = null
+        }
+        group.position.y = lift
+        group.rotation.set(0, heading, 0, 'YXZ')
+      }
+      book.visible = mode === 'read'
+      laptop.visible = mode === 'work'
 
       if (t > blinkAt) blinkAt = t + 2 + Math.random() * 3.5
       const lid = mode === 'sleep' ? 0 : blinkAt - t < 0.14 ? Math.max(0, (blinkAt - t) / 0.14) : 1
