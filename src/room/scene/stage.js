@@ -59,9 +59,9 @@ export function makeStage(renderer, clock) {
       segments,
     )
 
-  const oak = mat({ map: P.wood(28, 60), roughness: 0.6 })
-  const walnut = mat({ map: P.wood(20, 34), roughness: 0.55 })
-  const cream = mat({ color: '#f3ead9' })
+  const oak = mat({ map: P.wood(270, 26), roughness: 0.6 })
+  const walnut = mat({ map: P.wood(265, 16), roughness: 0.55 })
+  const cream = mat({ color: '#d8d3e6' })
   const brass = mat({ color: '#c9ccd6', metalness: 0.75, roughness: 0.35 })
   const dark = mat({ color: '#2b2d2c', roughness: 0.5 })
 
@@ -220,7 +220,7 @@ export function makeStage(renderer, clock) {
       at.setX(i, x * (1 + down * 0.12))
     }
     cloth.computeVertexNormals()
-    add(cloth, mat({ map: P.weave('#e8d6b4', [5, 14]), side: THREE.DoubleSide, roughness: 1 }), [
+    add(cloth, mat({ map: P.weave('#3d3552', [5, 14]), side: THREE.DoubleSide, roughness: 1 }), [
       hole.x + side * 1.13,
       1.72,
       -W / 2 + 0.13,
@@ -633,7 +633,7 @@ export function makeStage(renderer, clock) {
   add(block(1.06, 0.42, 0.07, 0.035), oak, [0, 0.23, 0.96], bed)
   add(
     block(0.95, 0.18, 1.84, 0.07),
-    mat({ map: P.weave('#f6efe2', [8, 14]), roughness: 1 }),
+    mat({ map: P.weave('#e6e2f0', [8, 14]), roughness: 1 }),
     [0, 0.35, 0],
     bed,
   )
@@ -645,7 +645,7 @@ export function makeStage(renderer, clock) {
       at.setXYZ(i, soft(at.getX(i)) * 0.36, at.getY(i) * 0.085, soft(at.getZ(i)) * 0.2)
     pillow.computeVertexNormals()
   }
-  add(pillow, mat({ map: P.weave('#fffaf0', [5, 4]), roughness: 1 }), [0, 0.5, -0.68], bed, {
+  add(pillow, mat({ map: P.weave('#efeaf6', [5, 4]), roughness: 1 }), [0, 0.5, -0.68], bed, {
     turn: [0.2, 0, 0],
   })
   // The blanket follows whoever is getting into it.
@@ -654,7 +654,7 @@ export function makeStage(renderer, clock) {
   const blanket = add(
     sheet(BN, BN, blanketAt(flatBed)),
     new THREE.MeshStandardMaterial({
-      map: P.weave('#c96f4a', [9, 11]),
+      map: P.weave('#4a3a6b', [9, 11]),
       roughness: 1,
       side: THREE.DoubleSide,
     }),
