@@ -102,6 +102,7 @@ export async function loadVRM(buffer) {
       let wantLie = 0
       let moving = 0
       let curl = 0.38 // relaxed fingers, not stiff T-pose paddles
+      let wrist = [0, 0] // [left, right] wrist flap, radians
 
       if (mode === 'walk') {
         const [x, z] = SPOTS[spot]
@@ -127,6 +128,7 @@ export async function loadVRM(buffer) {
         wantLift = Math.abs(Math.sin(t * 7)) * 0.02 * moving
       } else if (mode === 'wave') {
         curl = 0.06 // open hand
+        wrist = [0, Math.sin(t * 9) * 0.55]
         set('rightUpperArm', 0, 0, -1.05 + Math.sin(t * 9) * 0.1)
         set('rightLowerArm', 0, 0, -0.5 + Math.sin(t * 9) * 0.6)
         set('head', 0, Math.sin(t * 0.6) * 0.1, 0.06)
@@ -142,6 +144,7 @@ export async function loadVRM(buffer) {
         set('leftUpperLeg', Math.sin(beat * Math.PI) * 0.25)
         set('rightUpperLeg', -Math.sin(beat * Math.PI) * 0.25)
         heading += dt * Math.sin(beat * Math.PI) * 1.2
+        wrist = [Math.sin(beat * Math.PI * 2 - 0.7) * 0.4, Math.sin(beat * Math.PI * 2 - 0.7) * 0.4]
       } else if (mode === 'stretch') {
         const lean = Math.sin(Math.min(1, age / 2.5) * Math.PI)
         set('leftUpperArm', 0, 0, 1.45)
@@ -187,7 +190,8 @@ export async function loadVRM(buffer) {
 
       for (const side of ['left', 'right']) {
         const sign = side === 'left' ? -1 : 1
-        set(side + 'Hand', 0, 0, sign * 0.08)
+        const flap = side === 'left' ? wrist[0] : wrist[1]
+        set(side + 'Hand', flap * 0.35, flap * 0.6, sign * 0.08 + flap)
         for (const finger of ['Thumb', 'Index', 'Middle', 'Ring', 'Little']) {
           const less = finger === 'Thumb' ? 0.55 : 1
           set(side + finger + 'Proximal', 0, 0, sign * curl * 0.8 * less)
