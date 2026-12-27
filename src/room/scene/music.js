@@ -1,5 +1,5 @@
 // A small tune made by the browser, so there is no recording to load or license.
-const BPM = 96
+const BPM = 112
 const EACH = 60 / BPM
 let context
 let out
@@ -9,10 +9,10 @@ let next = 0
 let from = null
 
 const chords = [
-  [57, 60, 64, 67],
-  [62, 65, 69, 72],
-  [55, 59, 62, 65],
-  [60, 64, 67, 71],
+  [45, 52, 57],
+  [43, 50, 55],
+  [41, 48, 53],
+  [43, 50, 55],
 ]
 const tune = [
   76,
@@ -98,13 +98,13 @@ function brush(at, loud, long) {
 function step(i, at) {
   const bar = Math.floor(i / 8) % 4
   const swing = i % 2 ? EACH * 0.08 : 0
-  if (i % 8 === 0) for (const n of chords[bar]) note(n, at, EACH * 3.6, 0.045, 'triangle', 900)
+  if (i % 2 === 0) for (const n of chords[bar]) note(n, at, EACH * 0.45, 0.05, 'sawtooth', 1400)
   if (i % 4 === 0) thump(at)
   if (i % 4 === 2) brush(at, 0.13, 0.16)
   brush(at + swing, i % 2 ? 0.035 : 0.055, 0.045)
   if (i % 8 === 0 || i % 8 === 5) note(chords[bar][0] - 24, at, EACH * 0.9, 0.2, 'sine', 500)
   const n = tune[i % 32]
-  if (n && Math.floor(i / 32) % 2 === 0) note(n, at + swing, EACH * 0.95, 0.085, 'triangle', 2600)
+  if (n && Math.floor(i / 32) % 2 === 0) note(n, at + swing, EACH * 0.95, 0.07, 'square', 3200)
 }
 
 /** Without sound, only the beat is kept, so that nothing asks the browser for audio before someone wants it. */
