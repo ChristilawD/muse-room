@@ -12,6 +12,8 @@ The room began as a widget in BotDeck, and files work in both. Renaming the form
 
 `src/room` is copied, not published as a package. There are only two users of it, and both are ours. If a third appears, publish it.
 
+This repo has the original. A test in BotDeck fails if its copy is edited, and a workflow here fails while the copy is out of date. The steps are in `AGENTS.md`.
+
 ## Plain JavaScript
 
 The house standard is TypeScript. The room was written as JavaScript that runs in the browser, in a worker and on the command line without a build, with type files for BotDeck. Converting it would change every file for little gain to people who use it. New modules may use TypeScript.

@@ -1,0 +1,24 @@
+# Fails while BotDeck's copy of the room is different from this one, as a reminder to update it.
+name: Same room as BotDeck
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/room/**', 'scripts/check-botdeck.js', '.github/workflows/botdeck.yml']
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.repository == 'paulobrien/muse-room'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node scripts/check-botdeck.js
+        env:
+          GH_TOKEN: ${{ github.token }}

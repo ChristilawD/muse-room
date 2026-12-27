@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "check-character": "node src/check.js",
     "check": "prettier --check . && npm run lint && npm test && npm run build",
+    "check:botdeck": "node scripts/check-botdeck.js",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

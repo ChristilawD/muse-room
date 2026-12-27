@@ -22,7 +22,18 @@ Profile: tool-or-game. The house standards are in the private `paulobrien/standa
 - `vite.config.js`: also builds `directions.md`, `check-character.mjs` and `notices.md`
 - `tests`: Node tests, and Playwright tests in `tests/e2e`
 
-BotDeck's Room widget uses a copy of `src/room`. This repo is the original: change it here first, then copy it there.
+## Keeping BotDeck the same
+
+BotDeck's Room widget has an exact copy of `src/room`, in its `src/modules/room/muse-room`. This repo is the original. Never change the copy: BotDeck has a test that fails if anyone does.
+
+After changing `src/room`:
+
+1. Commit it here, and push.
+2. In BotDeck, run `npm run room:update`. It takes the last commit from a `muse-room` folder beside it, or from GitHub.
+3. Test the widget there, and push that too.
+4. Run `npm run check:botdeck` here. A workflow also runs it after each push that changes the room, and every day. It fails until both are the same.
+
+Use the same version of Three.js in both. `room:update` stops if they differ.
 
 ## Commands
 
@@ -49,5 +60,5 @@ npm run test:e2e   # browser tests, which CI also runs
 ## Known traps
 
 - Nothing is drawn until `play` is first called, so that nobody sees Jolly before their own character. Set everything else before it.
-- Pushing does not deploy the site.
+- Pushing does not deploy the site. `npm run deploy` does. To deploy it to the public address, run `npm run deploy -- --domain museroom.modaco.com`, and ask first.
 - Fur is slow without a graphics card. The browser tests use reduced motion, which starts the room paused.

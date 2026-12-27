@@ -10,7 +10,7 @@ export default [
     languageOptions: { globals: { ...globals.browser, ...globals.worker } },
   },
   {
-    files: ['src/check.js', 'tests/**/*.js', '*.config.js'],
+    files: ['src/check.js', 'scripts/**/*.js', 'tests/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
   { files: ['tests/e2e/**/*.js'], languageOptions: { globals: globals.browser } },
