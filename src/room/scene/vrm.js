@@ -57,11 +57,11 @@ export async function loadVRM(buffer) {
       }
       // Arms hang by the sides instead of the T-pose a model is made in.
       for (const [name, side] of [
-        ['leftUpperArm', 1],
-        ['rightUpperArm', -1],
+        ['leftUpperArm', -1],
+        ['rightUpperArm', 1],
       ]) {
         const arm = bone(name)
-        if (arm && rest.has(name)) arm.rotation.z = rest.get(name).z + side * 1.15
+        if (arm && rest.has(name)) arm.rotation.z = rest.get(name).z + side * 1.25
       }
       if (t > blinkAt) blinkAt = t + 2 + Math.random() * 3.5
       const lid = blinkAt - t < 0.14 ? Math.max(0, (blinkAt - t) / 0.14) : 1
