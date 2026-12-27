@@ -484,15 +484,15 @@ export function makeStage(renderer, clock) {
     shelves,
   )
   const spines = [
-    '#c96f4a',
-    '#e3b65f',
-    '#5f7f73',
-    '#f0e6d2',
-    '#8c4a3a',
-    '#8fb5a7',
-    '#33524a',
-    '#d8a48a',
-    '#6b7fa0',
+    '#5b4a7a',
+    '#8a7bb8',
+    '#d8dde6',
+    '#e7548c',
+    '#3d3552',
+    '#b9bcc4',
+    '#2e2a3d',
+    '#e8a7b8',
+    '#6b5a94',
   ]
   for (let level = 0; level < 5; level++) {
     const y = 0.06 + level * 0.515
@@ -523,11 +523,11 @@ export function makeStage(renderer, clock) {
       z += thick + 0.003
     }
   }
-  plant(shelves, [0.03, 0.06 + 0.515 + 0.018, 0.42], { size: 0.38, leaves: 12, pot: '#c96f4a' })
+  plant(shelves, [0.03, 0.06 + 0.515 + 0.018, 0.42], { size: 0.38, leaves: 12, pot: '#c9ccd6' })
   // A globe
   add(
     new THREE.SphereGeometry(0.12, 32, 24),
-    mat({ color: '#8fb5a7', roughness: 0.4 }),
+    mat({ color: '#8a7bb8', roughness: 0.4 }),
     [0.03, 1.605 + 0.21, 0.28],
     shelves,
   )
@@ -588,31 +588,61 @@ export function makeStage(renderer, clock) {
     new THREE.PlaneGeometry(0.52, 0.68),
     mat({
       map: P.paint(384, 512, (c, w, h) => {
-        c.fillStyle = '#f7eedb'
+        c.fillStyle = '#17142a'
         c.fillRect(0, 0, w, h)
-        c.fillStyle = '#e08a4f'
-        c.beginPath()
-        c.arc(w * 0.62, h * 0.36, 66, 0, 7)
-        c.fill()
-        for (const [colour, y, bend] of [
-          ['#8fb5a7', 0.56, 40],
-          ['#5f7f73', 0.7, -34],
-          ['#33524a', 0.83, 26],
-        ]) {
-          c.fillStyle = colour
+        c.fillStyle = '#f5e6b8'
+        for (let i = 0; i < 90; i++) {
           c.beginPath()
-          c.moveTo(0, h * y)
-          c.bezierCurveTo(w * 0.3, h * y - bend * 2, w * 0.7, h * y + bend, w, h * y - bend)
-          c.lineTo(w, h)
-          c.lineTo(0, h)
+          c.arc(Math.random() * w, Math.random() * h * 0.8, 1 + Math.random() * 2.2, 0, 7)
           c.fill()
         }
+        c.beginPath()
+        c.arc(w * 0.44, h * 0.38, 78, 0, 7)
+        c.fill()
+        c.fillStyle = '#17142a'
+        c.beginPath()
+        c.arc(w * 0.56, h * 0.33, 68, 0, 7)
+        c.fill()
+        c.fillStyle = '#d8dde6'
+        c.beginPath()
+        const sx = w * 0.72
+        const sy = h * 0.3
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 - Math.PI / 2
+          const r = i % 2 ? 13 : 32
+          c.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r)
+        }
+        c.fill()
+        c.fillStyle = '#2e2a3d'
+        c.beginPath()
+        c.moveTo(0, h * 0.82)
+        c.bezierCurveTo(w * 0.3, h * 0.72, w * 0.7, h * 0.9, w, h * 0.8)
+        c.lineTo(w, h)
+        c.lineTo(0, h)
+        c.fill()
       }),
     }),
     [-1.85, 1.95, -W / 2 + 0.043],
     scene,
     { cast: false },
   )
+
+
+  // String lights round the window
+  {
+    const bulb = new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })
+    const wire = mat({ color: '#241f33', roughness: 0.9 })
+    const pts = []
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24
+      pts.push(new THREE.Vector3(-0.75 + t * 2.0, 2.52 - Math.sin(t * Math.PI * 3) * 0.07, -W / 2 + 0.09))
+    }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.006, 6), wire, [0, 0, 0], scene, { cast: false })
+    for (let i = 0; i <= 24; i += 2) {
+      const p = pts[i]
+      add(new THREE.SphereGeometry(0.022, 12, 10), bulb, [p.x, p.y - 0.035, p.z], scene, { cast: false })
+    }
+  }
 
   // Rug, big plant, basket and floor cushion
   add(
