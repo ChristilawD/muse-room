@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { readCharacter } from './character.js'
 import jolly from './characters/jolly.json'
+import pip from './characters/pip.json'
 import { music } from './music.js'
 import { proofSheet } from './proof.js'
 import { makeResident } from './resident.js'
@@ -71,6 +72,11 @@ export function makeRoom(
   }
   const resident = makeResident(readCharacter(jolly).character, { routine })
   scene.add(resident.root)
+  // Pip, the pet: small, calm, never takes the bed or chair from Sable.
+  const pet = makeResident(readCharacter(pip).character, { routine: () => 'walk', calm: true })
+  pet.root.scale.setScalar(0.55)
+  pet.root.position.set(-1.4, 0, 1.6)
+  scene.add(pet.root)
   const footing = stage.under(0, 0, 1.05, 0.95, 0.5)
   footing.position.y = 0.027
   footing.renderOrder = 2
@@ -160,6 +166,7 @@ export function makeRoom(
     const t = now
     stage.light(time, dt ? 1 - Math.exp(-dt * 2.6) : 1)
     if (dt) resident.update(t, dt, music.beat(t))
+    if (dt) pet.update(t, dt, music.beat(t))
     const { position } = resident.root
     footing.position.x = position.x
     footing.position.z = position.z
