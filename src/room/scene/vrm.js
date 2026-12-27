@@ -52,7 +52,7 @@ export async function loadVRM(buffer) {
         chest.rotation.x = rest.get(chest === bone('chest') ? 'chest' : 'spine').x + breathe
       const head = bone('head')
       if (head && rest.has('head')) {
-        head.rotation.y = rest.get('head').y + Math.sin(t * 0.35) * 0.14
+        head.rotation.y = rest.get('head').y + Math.sin(t * 0.6) * 0.2
         head.rotation.z = rest.get('head').z + Math.sin(t * 0.5) * 0.03
       }
       // Arms hang by the sides instead of the T-pose a model is made in.
@@ -61,8 +61,10 @@ export async function loadVRM(buffer) {
         ['rightUpperArm', 1],
       ]) {
         const arm = bone(name)
-        if (arm && rest.has(name)) arm.rotation.z = rest.get(name).z + side * 1.25
+        if (arm && rest.has(name)) arm.rotation.z = rest.get(name).z + side * (1.25 + Math.sin(t * 1.6) * 0.035)
       }
+      const hips = bone('hips')
+      if (hips && rest.has('hips')) hips.rotation.z = rest.get('hips').z + Math.sin(t * 0.8) * 0.025
       if (t > blinkAt) blinkAt = t + 2 + Math.random() * 3.5
       const lid = blinkAt - t < 0.14 ? Math.max(0, (blinkAt - t) / 0.14) : 1
       vrm.expressionManager?.setValue('blink', 1 - lid)

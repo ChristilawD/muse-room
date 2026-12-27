@@ -217,7 +217,7 @@ export function makeRoom(
     const t = now
     stage.light(time, dt ? 1 - Math.exp(-dt * 2.6) : 1)
     if (dt && !avatar) resident.update(t, dt, music.beat(t))
-    if (dt && avatar) avatar.update(dt, t)
+    if (avatar) avatar.update(dt || 0.016, t)
     if (dt) pet.update(t, dt, music.beat(t))
     const { position } = resident.root
     footing.position.x = position.x
