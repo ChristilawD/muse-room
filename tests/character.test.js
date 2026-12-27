@@ -62,3 +62,47 @@ test('what is not a character is refused', () => {
     assert.ok(character.readCharacter(raw).problems.length > 0, JSON.stringify(raw))
   }
 })
+
+/** A character that passes for one, with many more parts than it needs. */
+function crowded(material, part, count) {
+  const file = JSON.parse(read(FILES.cat))
+  file.materials.extra = material
+  for (let i = file.parts.length; i < count; i++) file.parts.push({ name: `extra ${i}`, ...part })
+  return file
+}
+
+test('one that would take too long to draw is refused quickly', () => {
+  const start = Date.now()
+  const furry = { on: 'body', shape: 'ball', material: 'extra', size: [0.2, 0.2, 0.2] }
+  const { problems } = check(
+    crowded(
+      { finish: 'fur', colour: '#aa8855', length: 0.06 },
+      { ...furry, at: [0.1, 0.5, 0], mirror: true },
+      120,
+    ),
+  )
+  assert.match(problems.join(), /too slow to draw/)
+  assert.ok(Date.now() - start < 5000)
+})
+
+test('clothes with no height cannot reach far out', () => {
+  const wrap = { on: 'body', shape: 'wrap', material: 'extra', over: 'body', flare: 0.2 }
+  const cloth = { finish: 'cloth', colour: '#334455' }
+  const thin = (to) => check(crowded(cloth, { ...wrap, from: 0.5, to }, 40)).problems.join()
+  assert.match(thin(0.5000001), /at least 0\.01 lower/)
+  const { character: made } = character.readCharacter(
+    crowded(cloth, { ...wrap, from: 0.5, to: 0.51, neckline: { depth: 0.1, width: 30 } }, 40),
+  )
+  assert.ok(made)
+})
+
+test('names from a file are shown without control characters', () => {
+  const file = JSON.parse(read(FILES.cat))
+  file.parts[0]['\u001b[2J\u009b'] = 1
+  file.parts[1].name = '\u001b]0;x'
+  file.materials['\u001bnew'] = { finish: 'cloth', colour: '#334455' }
+  const { problems } = character.readCharacter(file)
+  assert.ok(problems.length >= 3)
+  // eslint-disable-next-line no-control-regex
+  assert.doesNotMatch(problems.join(), /[\u0000-\u001f\u007f-\u009f]/)
+})
