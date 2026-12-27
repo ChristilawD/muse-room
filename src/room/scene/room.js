@@ -76,15 +76,15 @@ export function makeRoom(
     if (time === 'night') return 'sleep'
     const table =
       time === 'day'
-        ? [['work', 4], ['walk', 3], ['idle', 2], ['wave', 1], ['dance', 1]]
-        : [['walk', 3], ['idle', 3], ['dance', 2], ['wave', 1], ['work', 1]]
+        ? [['work', 4], ['walk', 3], ['read', 2], ['idle', 2], ['wave', 1], ['dance', 1], ['stretch', 1]]
+        : [['walk', 3], ['idle', 3], ['read', 2], ['dance', 2], ['wave', 1], ['spin', 1], ['stretch', 1]]
     return (lastMode = pick(table, lastMode))
   }
   let petLast = ''
   const petRoutine = () => {
     if (time === 'night') return 'idle'
     return (petLast = pick(
-      [['walk', 4], ['idle', 3], ['dance', 2], ['wave', 1]],
+      [['walk', 4], ['idle', 3], ['dance', 2], ['wave', 1], ['spin', 1], ['stretch', 1]],
       petLast,
     ))
   }

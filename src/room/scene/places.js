@@ -68,6 +68,29 @@ export const PLACES = {
     ],
     { out: 0.45 },
   ),
+  read: line(
+    [
+      { at: 0, ...ahead(0.82), face: seat.face },
+      { at: 0.45 },
+      { at: 0.7, squash: 0.9, lean: 0.14, back: 0.6 },
+      {
+        at: 1.12,
+        ...ahead(0.17),
+        y: 0.37,
+        bend: 1.42,
+        squash: 0.93,
+        lean: 0.06,
+        back: 0,
+        up: 0.55,
+        arc: 0.17,
+      },
+      { at: 1.38, squash: 1.03, lean: 0, up: 0.1 },
+      { at: 1.56, ...ahead(0.08), tilt: 0.07, squash: 1, up: 0, y: 0.375 },
+      { at: 1.74, ...ahead(0), tilt: -0.05, y: 0.36 },
+      { at: 1.95, tilt: 0, tuck: 1 },
+    ],
+    { out: 0.45 },
+  ),
   sleep: line(
     [
       { at: 0, x: 1.6, z: 1.68, face: Math.PI / 2 },

@@ -1,3 +1,4 @@
+import { MODES } from './character.js'
 import { readCharacter } from './character.js'
 import { shapeCharacter } from './shaping.js'
 import { Surface } from './surface.js'
@@ -157,13 +158,13 @@ export function check(raw) {
 
   // Parts that nobody can see.
   for (const m of own) {
-    if (m.when.length < 6) continue
+    if (m.when.length < MODES.length) continue
     const hider = own.find(
       (o) =>
         o !== m &&
         o.joint === m.joint &&
         ['ball', 'turned'].includes(o.shape) &&
-        o.when.length === 6 &&
+        o.when.length === MODES.length &&
         ((o.surface ??= new Surface([o.geometry])),
         every(m.few, 50).every((p) => o.surface.inside(...p))),
     )
@@ -183,7 +184,7 @@ export function check(raw) {
         o.name !== m.name &&
         o.name !== snap &&
         o.joint === m.joint &&
-        o.when.length === 6 &&
+        o.when.length === MODES.length &&
         ['wrap', 'collar', 'scarf', 'ball', 'turned'].includes(o.shape) &&
         (surface(o.name).front(x, y) ?? -9) > m.max[2],
     )
@@ -218,7 +219,7 @@ export function check(raw) {
       const over = surface(m.name).front(x, y)
       if (over !== null && over > z + 0.02) {
         problems.push(
-          `face.${key}: ${title} is behind "${m.name}"${m.when.length < 6 ? ` when that is worn (${m.when.join(', ')})` : ''}. Move or shrink one of them.${key === 'mouth' && !face.muzzle ? ' If that part is a muzzle, name it in "muzzle".' : ''}`,
+          `face.${key}: ${title} is behind "${m.name}"${m.when.length < MODES.length ? ` when that is worn (${m.when.join(', ')})` : ''}. Move or shrink one of them.${key === 'mouth' && !face.muzzle ? ' If that part is a muzzle, name it in "muzzle".' : ''}`,
         )
         break
       }
@@ -257,7 +258,7 @@ export function check(raw) {
         (m) =>
           m.joint === 'body' &&
           !m.other &&
-          m.when.length === 6 &&
+          m.when.length === MODES.length &&
           ['turned', 'ball', 'wrap'].includes(m.shape),
       )
       .map((m) => surface(m.name).out(Math.PI / 2, c.joints.shoulder[1]) ?? 0),

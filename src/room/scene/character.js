@@ -4,7 +4,7 @@
  */
 export const FORMAT = 'botdeck-character/1'
 export const JOINTS = ['body', 'head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'held']
-export const MODES = ['idle', 'walk', 'wave', 'dance', 'work', 'sleep']
+export const MODES = ['idle', 'walk', 'wave', 'dance', 'work', 'sleep', 'stretch', 'spin', 'read']
 export const FINISHES = ['fur', 'plush', 'cloth', 'smooth', 'shiny', 'glass', 'glow']
 export const PATTERNS = ['stripes', 'hoops', 'spots', 'checks', 'clouds', 'stars', 'hearts', 'knit']
 export const OUTLINES = ['circle', 'star', 'heart', 'cloud']

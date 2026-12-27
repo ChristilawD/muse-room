@@ -338,6 +338,34 @@ export function makeResident(look, { routine = () => 'walk', calm = false } = {}
       }
       snap = 26
       if (t > 9 + (at.since % 5)) enter('idle', now)
+    } else if (at.mode === 'stretch') {
+      at.want = 0.78
+      const reach = Math.sin(Math.min(t / 3.2, 1) * Math.PI)
+      go.left = go.right = rest + reach * 2.2
+      go.squash = 1 + reach * 0.07
+      go.y = reach * 0.03
+      go.nod = -reach * 0.18
+      go.tilt = Math.sin(t * 1.4) * 0.05 * reach
+      showing = reach > 0.55 ? 'yawn' : 'normal'
+      snap = 8
+      if (t > 3.4) enter('idle', now)
+    } else if (at.mode === 'spin') {
+      at.want = 0.78
+      const p = Math.min(t / 2.4, 1)
+      go.spin = p * p * (3 - 2 * p) * Math.PI * 4
+      go.left = go.right = 1.35
+      go.y = Math.abs(Math.sin(p * Math.PI * 2)) * 0.05
+      go.squash = 0.97 + Math.abs(Math.sin(p * Math.PI * 2)) * 0.05
+      showing = 'smile'
+      snap = 20
+      if (t > 2.6) enter('idle', now)
+    } else if (at.mode === 'read') {
+      // Seated reading is the work place without the laptop typing; handled via place poses.
+      go.nod = 0.16 + Math.sin(now * 0.5) * 0.03
+      go.look = Math.sin(now * 0.9) * 0.14
+      go.leftX = go.rightX = 0.55
+      go.bendL = go.bendR = 0.85
+      if (t > 12 + (at.since % 6)) enter('idle', now)
     } else if (at.mode === 'work') {
       // Types in bursts, and now and then looks up to think.
       const thinking = Math.sin(now * 0.37) > 0.8
@@ -392,7 +420,7 @@ export function makeResident(look, { routine = () => 'walk', calm = false } = {}
       }
     }
     for (const key of Object.keys(pose)) {
-      if (key === 'spin') pose.spin = turn(pose.spin, at.mode === 'dance' ? go.spin : 0, dt, 12, 6)
+      if (key === 'spin') pose.spin = turn(pose.spin, ['dance', 'spin'].includes(at.mode) ? go.spin : 0, dt, 12, 6)
       else {
         const to = ease(pose[key], go[key], dt, snap)
         // Arms take a moment, however far they have to go.
