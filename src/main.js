@@ -146,6 +146,16 @@ function wear(text) {
 }
 async function openFile(file) {
   if (!file) return
+  if (/\.vrm$/i.test(file.name)) {
+    try {
+      const name = await room.wearVRM(await file.arrayBuffer())
+      $('name').textContent = name
+      result(`${name} is here, as a VRM avatar. Open a character file to go back.`, [])
+    } catch (error) {
+      result('That VRM file could not be read.', [error.message])
+    }
+    return
+  }
   if (!$('panel').open) $('panel').showModal()
   wear(file.size > LIMITS.bytes * 4 ? '' : await file.text())
 }

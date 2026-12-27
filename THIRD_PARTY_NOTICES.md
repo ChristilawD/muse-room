@@ -32,3 +32,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## three-vrm
+
+- **Used for:** reading VRM avatar files and their MToon cel shading. It is an npm dependency, and is part of the built site
+- **Source:** https://github.com/pixiv/three-vrm, version 3.7.0
+- **Licence:** MIT, Copyright © pixiv Inc.
+- **Changes:** None

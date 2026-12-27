@@ -121,6 +121,7 @@ export function makeRoom(
   }
   const resident = makeResident(readCharacter(jolly).character, { routine })
   scene.add(resident.root)
+  let avatar = null // a VRM resident, standing in for the shaped character
   // Pip, the pet: small, calm, never takes the bed or chair from Sable.
   const pet = makeResident(readCharacter(pip).character, { routine: petRoutine })
   pet.root.scale.setScalar(0.55)
@@ -215,7 +216,8 @@ export function makeRoom(
     now += dt
     const t = now
     stage.light(time, dt ? 1 - Math.exp(-dt * 2.6) : 1)
-    if (dt) resident.update(t, dt, music.beat(t))
+    if (dt && !avatar) resident.update(t, dt, music.beat(t))
+    if (dt && avatar) avatar.update(dt, t)
     if (dt) pet.update(t, dt, music.beat(t))
     const { position } = resident.root
     footing.position.x = position.x
@@ -456,6 +458,11 @@ export function makeRoom(
      * with the file, if anything. How it looks is for `measure.js` to check, which takes seconds.
      */
     wear(file) {
+      if (avatar) {
+        avatar.dispose()
+        avatar = null
+        resident.root.visible = true
+      }
       const { character, problems } = readCharacter(file ?? jolly)
       if (problems.length) return problems
       try {
@@ -466,6 +473,19 @@ export function makeRoom(
       if (!playing) resident.jump(settle(), now)
       still()
       return []
+    },
+    /** A VRM avatar file stands in for the shaped character. Returns its name. */
+    async wearVRM(buffer) {
+      const { loadVRM } = await import('./vrm.js')
+      const made = await loadVRM(buffer)
+      if (avatar) avatar.dispose()
+      avatar = made
+      avatar.group.position.set(0.35, 0, 0.85)
+      avatar.group.rotation.y = 0.35
+      scene.add(avatar.group)
+      resident.root.visible = false
+      still()
+      return avatar.name
     },
     /** The character from every side, as a picture to compare with those it was made from. */
     picture: () => proofSheet(renderer, resident.look, scene.environment),

@@ -52,7 +52,7 @@ It prints where each part is, then `READY` or a list of what to fix. The site al
 
 ## How it works
 
-A character is a JSON file of shapes, colours and positions. It holds no code. The room adds the fur, light, movement and expressions with [Three.js](https://threejs.org).
+A character is a JSON file of shapes, colours and positions. It holds no code. The room adds the fur, light, movement and expressions with [Three.js](https://threejs.org). A `.vrm` avatar file can also be opened; it stands in the room with its own cel shading, read in the browser and never sent anywhere.
 
 The directions for assistants are written in [`src/room/directions.md`](src/room/directions.md). The build adds the exact limits of every setting, taken from the code that checks them, and two full examples.
 
