@@ -1,0 +1,8 @@
+{
+  // Only files: there is no code, storage or sign-in behind the site.
+  // To use your own address, add it to the Worker in Cloudflare, under Domains & Routes.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "muse-room",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist" },
+}

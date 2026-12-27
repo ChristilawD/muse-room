@@ -1,0 +1,37 @@
+{
+  "name": "muse-room",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small 3D room in the browser, for a character that your own AI assistant can design",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "packageManager": "npm@11.6.2",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "check-character": "node src/check.js",
+    "check": "prettier --check . && npm run lint && npm test && npm run build",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

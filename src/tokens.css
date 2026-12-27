@@ -1,0 +1,45 @@
+/* Colours, sizes and type. The names are those of BotDeck's design system, so that the two match. */
+:root {
+  color-scheme: light;
+  --pds-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pds-font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --pds-type-section: 600 1.125rem/1.625rem var(--pds-font-sans);
+  --pds-type-body: 400 0.875rem/1.25rem var(--pds-font-sans);
+  --pds-type-label: 500 0.875rem/1.25rem var(--pds-font-sans);
+  --pds-type-secondary: 400 0.8125rem/1.125rem var(--pds-font-sans);
+  --pds-space-2: 0.5rem;
+  --pds-space-3: 0.75rem;
+  --pds-space-4: 1rem;
+  --pds-space-6: 1.5rem;
+  --pds-space-8: 2rem;
+  --pds-space-16: 4rem;
+  --pds-control-lg: 3rem;
+  --pds-radius-xs: 0.25rem;
+  --pds-radius-card: 1.25rem;
+  --pds-radius-control: 999px;
+  --pds-radius-pill: 999px;
+  --pds-shadow-floating: 0 10px 28px rgb(14 32 55 / 16%);
+  --pds-surface-raised: #fff;
+  --pds-foreground: #0e2037;
+  --pds-muted-foreground: #475569;
+  --pds-border: #e2e8f0;
+  --pds-input-border: #64748b;
+  --pds-hover: #f1f5f9;
+  --pds-primary: #1558bd;
+  --pds-primary-hover: #10499f;
+  --pds-primary-foreground: #fff;
+  --pds-ring: #1558bd;
+}
+.dark {
+  color-scheme: dark;
+  --pds-surface-raised: #162e4b;
+  --pds-foreground: #fff9ec;
+  --pds-muted-foreground: #cbd5e1;
+  --pds-border: #334155;
+  --pds-input-border: #94a3b8;
+  --pds-hover: #1e293b;
+  --pds-primary: #86baff;
+  --pds-primary-hover: #c5ddf9;
+  --pds-primary-foreground: #0b1526;
+  --pds-ring: #86baff;
+}

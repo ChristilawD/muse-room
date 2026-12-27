@@ -1,0 +1,123 @@
+# Muse Room
+
+A small 3D room in your browser, with a character living in it who works, wanders about, dances and sleeps. Your own AI assistant can design the character, from its own look or from pictures you give it, and you open the file it makes.
+
+**Status:** in use, and still changing. There are no numbered releases yet. Try it at [museroom.modaco.com](https://museroom.modaco.com).
+
+**Unofficial.** This project is not made, endorsed or supported by Meta. It was first made for the Muse assistant, but any assistant that can write a file should be able to make a character.
+
+![A small 3D room seen from above, with a desk, bookcase, bed and plant. A round, woolly character called Jolly sits in an armchair with a laptop. Buttons along the bottom change what it does, the light and the music.](docs/images/muse-room.png)
+
+## What it does
+
+- **A character with a day of its own:** it works by day, walks about in the evening and sleeps at night. You can also ask it to work, sleep or dance.
+- **Characters from your assistant:** copy a prompt, send it to your assistant, and open the file it gives you.
+- **Help to get it right:** the room checks each file, says in plain words what to fix, and saves a sheet of pictures for the assistant to compare with the original.
+- **Light that follows your clock,** or stays at day, evening or night.
+- **Music** for dancing, made in the browser.
+- **Nothing to sign in to:** your character and choices stay in your browser.
+
+![A tabby cat, a spaniel and a wizard, each sitting in the armchair and typing on a laptop.](docs/images/characters.png)
+
+Animals, people and invented creatures all work, as long as they can stand on two legs. The cat, dog and wizard above are in [`tests/characters`](tests/characters), so you can open them and change them.
+
+## Get started
+
+You need a recent browser that can show 3D (WebGL 2), and an AI assistant if you want your own character.
+
+1. Open [museroom.modaco.com](https://museroom.modaco.com). Jolly lives there at first.
+2. Choose **Character**, then **Copy the prompt**. Send it to your assistant. Add pictures if the character should not be the assistant itself.
+3. Save the file it makes, and choose **Open a file**. You can also drop the file on the page, or paste its text.
+4. If the room lists things to fix, copy the list back to your assistant.
+5. Choose **Save picture sheet** and send the picture to your assistant, so that it can improve the biggest differences.
+
+If your assistant cannot open web pages, use **Copy it with the directions** in step 2.
+
+## Use
+
+- **Drag** to turn the room, and scroll or pinch to zoom.
+- **Click the character** to say hello.
+- **Pause** stops the drawing altogether. It starts paused if your device is set to reduce motion.
+- **Save the character** gives you its file, to use on another device. **Go back to Jolly** removes it.
+
+### Check a file without the room
+
+With this repo set up as in [Develop](#develop):
+
+```sh
+npm run check-character -- tests/characters/cat.json
+```
+
+It prints where each part is, then `READY` or a list of what to fix. The site also serves this as one file, `check-character.mjs`, which assistants that can run code are told to use. It needs only Node.
+
+## How it works
+
+A character is a JSON file of shapes, colours and positions. It holds no code. The room adds the fur, light, movement and expressions with [Three.js](https://threejs.org).
+
+The directions for assistants are written in [`src/room/directions.md`](src/room/directions.md). The build adds the exact limits of every setting, taken from the code that checks them, and two full examples.
+
+The same room is a widget in [BotDeck](https://github.com/paulobrien/pobdeck), a self-hosted dashboard. Files work in both. The reasons for this and other choices are in [Decisions](docs/decisions.md).
+
+## Privacy and data
+
+The site is only files. There is no server code, account, cookie or tracking. Your character, choices and camera angle are kept in your browser's local storage, and are never sent anywhere. To delete them, clear the site's data in your browser.
+
+As with any website, the company that hosts it can see visits. The prompt and any pictures go wherever you send them, so your assistant's own terms apply to those.
+
+Files are treated as untrusted. They can only hold data in the expected form, up to a fixed size, and one that fails the checks does not replace the character you have.
+
+## Develop
+
+You need Node 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Then open <http://localhost:5174>. Before you commit, run:
+
+```sh
+npm run check
+```
+
+That checks the formatting and code, runs the tests and builds the site. There are also tests in a real browser, which take longer:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+To use the Chrome you already have, skip the first line and set `PLAYWRIGHT_CHANNEL` to `chrome`.
+
+## Deploy
+
+`npm run build` puts the site in `dist`, and any host for static files will do. Pushing to `main` does not deploy it.
+
+To host it on Cloudflare, sign in with `npx wrangler login`, then:
+
+```sh
+npm run deploy
+```
+
+This makes a Worker called `muse-room` in your account with only files in it. Wrangler prints its address. To use your own, add it to the Worker in Cloudflare under **Domains & Routes**.
+
+`public/_headers` sets a strict content security policy. If you use another host, set the same headers there.
+
+## Known limits
+
+- Every character stands on two legs, so a cat or dog walks upright.
+- Very wide characters, and large tails, can poke out of the blanket in bed.
+- Long robes need a second, shorter version for sitting. The directions explain how.
+- Badges and logos can only be simplified, and words use one typeface.
+- There is one room, and the window always shows snow.
+- The page is in English only.
+- Tested in Chrome on Windows. Safari, Firefox, phones and screen readers have not been tested properly yet.
+
+## Contributing
+
+See [Contributing](CONTRIBUTING.md). [Open an issue](https://github.com/paulobrien/muse-room/issues) to ask for help or suggest something. Report security problems [privately](SECURITY.md).
+
+## Licence and credits
+
+[MIT](LICENSE). It includes Three.js, which has [its own notice](THIRD_PARTY_NOTICES.md). Characters that you make are yours. The licence does not give you rights to a character that belongs to someone else.
