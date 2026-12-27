@@ -127,4 +127,10 @@ test('a picture pattern is carried in the file, and only in the file', () => {
   }
   material.pattern = { style: 'stars', colour: '#334455', size: 0.3, image: tiny }
   assert.ok(character.readCharacter(file).problems.some((problem) => problem.includes('image')))
+  material.finish = 'plush'
+  material.length = 0.01
+  material.pattern = { style: 'image', colour: '#334455', size: 0.3, image: tiny }
+  assert.deepEqual(character.readCharacter(file).problems, [])
+  material.pattern = { style: 'stripes', colour: '#334455', size: 0.3 }
+  assert.ok(character.readCharacter(file).problems.some((problem) => problem.includes('pattern')))
 })

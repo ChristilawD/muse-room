@@ -30,17 +30,20 @@ export function fur(
     hides = false,
     marked = false,
     skeleton = null,
+    map = null,
   } = {},
 ) {
   const material = new THREE.MeshStandardMaterial({
-    color: colour,
+    // A picture carries its own colours, so it is not tinted by the material colour.
+    color: map ? '#ffffff' : colour,
+    map,
     roughness: 1,
     vertexColors: marked,
   })
   const n = (x) => x.toFixed(4)
   // Without this, shapes with different settings would share one program.
   material.customProgramCacheKey = () =>
-    `fur ${length} ${shells} ${fine} ${face ? Object.values(face).join() : ''} ${hides}`
+    `fur ${length} ${shells} ${fine} ${face ? Object.values(face).join() : ''} ${hides} ${!!map}`
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = furUniforms.uTime
     shader.vertexShader = shader.vertexShader

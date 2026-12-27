@@ -334,8 +334,15 @@ export function readCharacter(raw) {
     if (m.finish === 'fur') m.length ??= 0.022
     else if (m.finish === 'plush') m.length ??= 0.007
     else if (m.length !== undefined) bad(`${where}.length`, 'Only fur and plush have a length.')
-    if (m.pattern && !['cloth', 'smooth', 'shiny'].includes(m.finish))
-      bad(`${where}.pattern`, 'Only cloth, smooth and shiny can have a pattern.')
+    if (
+      m.pattern &&
+      !['cloth', 'smooth', 'shiny'].includes(m.finish) &&
+      !(['fur', 'plush'].includes(m.finish) && m.pattern.style === 'image')
+    )
+      bad(
+        `${where}.pattern`,
+        'Only cloth, smooth and shiny can have a pattern, and fur and plush only an image one.',
+      )
     if (m.pattern?.style === 'image' && !m.pattern.image)
       bad(`${where}.pattern.image`, 'A pattern with style "image" needs an "image".')
     if (m.pattern?.image && m.pattern.style !== 'image')

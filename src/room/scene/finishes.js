@@ -88,23 +88,8 @@ const glass = ({ colour, second = '#fff1cf' }) =>
 export const finishOf = {
   /** How much of a shape one copy of the picture covers. */
   tile: ({ pattern }) => pattern?.size ?? 0.35,
-  material(m) {
-    if (m.finish === 'glass') return glass(m)
-    if (m.finish === 'glow')
-      return new THREE.MeshBasicMaterial({ color: m.colour, toneMapped: false })
-    if (m.finish === 'shiny' && !m.pattern)
-      return new THREE.MeshPhysicalMaterial({
-        color: m.colour,
-        roughness: 0.25,
-        clearcoat: 1,
-        side: THREE.DoubleSide,
-      })
-    if (m.finish === 'smooth' && !m.pattern)
-      return new THREE.MeshStandardMaterial({
-        color: m.colour,
-        roughness: 0.9,
-        side: THREE.DoubleSide,
-      })
+  /** The painted picture for a material, for finishes that draw their own surface. */
+  map(m) {
     const map = paint(
       256,
       256,
@@ -130,6 +115,26 @@ export const finishOf = {
       // If it will not decode, the plain colour underneath stays.
       picture.src = m.pattern.image
     }
+    return map
+  },
+  material(m) {
+    if (m.finish === 'glass') return glass(m)
+    if (m.finish === 'glow')
+      return new THREE.MeshBasicMaterial({ color: m.colour, toneMapped: false })
+    if (m.finish === 'shiny' && !m.pattern)
+      return new THREE.MeshPhysicalMaterial({
+        color: m.colour,
+        roughness: 0.25,
+        clearcoat: 1,
+        side: THREE.DoubleSide,
+      })
+    if (m.finish === 'smooth' && !m.pattern)
+      return new THREE.MeshStandardMaterial({
+        color: m.colour,
+        roughness: 0.9,
+        side: THREE.DoubleSide,
+      })
+    const map = this.map(m)
     if (m.finish === 'shiny')
       return new THREE.MeshPhysicalMaterial({
         map,

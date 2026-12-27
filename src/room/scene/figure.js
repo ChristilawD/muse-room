@@ -317,6 +317,7 @@ export function makeFigure(c) {
         if (arm) arm.skin(g)
         object = fur(g, {
           colour: material.colour,
+          map: material.pattern ? finishOf.map(material) : null,
           length: material.length,
           shells: shellsFor(material),
           hides: true,
