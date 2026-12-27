@@ -134,3 +134,24 @@ test('a picture pattern is carried in the file, and only in the file', () => {
   material.pattern = { style: 'stripes', colour: '#334455', size: 0.3 }
   assert.ok(character.readCharacter(file).problems.some((problem) => problem.includes('pattern')))
 })
+
+test('anime style swaps soft shading for toon bands and ink outlines', async () => {
+  const THREE = await import('three')
+  const { animeStyle, finishOf, setAnimeStyle } = await import('../src/room/scene/finishes.js')
+  try {
+    setAnimeStyle(true)
+    assert.ok(animeStyle())
+    const toon = finishOf.material({ finish: 'smooth', colour: '#aabbcc' })
+    assert.ok(toon instanceof THREE.MeshToonMaterial)
+    assert.ok(toon.gradientMap)
+    const line = finishOf.outline()
+    assert.equal(line.side, THREE.BackSide)
+    setAnimeStyle(false)
+    assert.ok(
+      finishOf.material({ finish: 'smooth', colour: '#aabbcc' }) instanceof
+        THREE.MeshStandardMaterial,
+    )
+  } finally {
+    setAnimeStyle(false)
+  }
+})

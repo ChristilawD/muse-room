@@ -14,6 +14,7 @@ const kept = {
   doing: 'routine',
   sound: false,
   close: false,
+  anime: true,
   paused: still.matches,
   view: null,
 }
@@ -57,6 +58,7 @@ try {
     view: kept.view,
     viewed: (view) => keep({ view }),
     zoom: true,
+    anime: kept.anime,
     drawn: () => ($('loading').hidden = true),
     lost: () => message('The room stopped being drawn. Load the page again to bring it back.'),
   })
@@ -79,6 +81,7 @@ function show() {
   $('time').value = kept.time
   press($('sound'), kept.sound)
   press($('close'), kept.close)
+  press($('anime'), kept.anime)
   for (const button of document.querySelectorAll('[data-doing]')) {
     press(button, button.dataset.doing === kept.doing)
   }
@@ -90,6 +93,7 @@ function show() {
   room.ask(kept.doing)
   room.sound(kept.sound)
   room.closeUp(kept.close)
+  room.style(kept.anime)
   room.play(!kept.paused)
 }
 
@@ -183,6 +187,7 @@ if (room) {
   $('play').onclick = () => keep({ paused: !kept.paused })
   $('sound').onclick = () => keep({ sound: !kept.sound })
   $('close').onclick = () => keep({ close: !kept.close })
+  $('anime').onclick = () => keep({ anime: !kept.anime })
   $('time').onchange = () => keep({ time: $('time').value })
   for (const button of document.querySelectorAll('[data-doing]')) {
     button.onclick = () => keep({ doing: button.dataset.doing, paused: false })

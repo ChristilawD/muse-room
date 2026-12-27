@@ -4,6 +4,7 @@ import { readCharacter } from './character.js'
 import jolly from './characters/jolly.json'
 import pip from './characters/pip.json'
 import { music } from './music.js'
+import { setAnimeStyle } from './finishes.js'
 import { proofSheet } from './proof.js'
 import { makeResident } from './resident.js'
 import { makeStage } from './stage.js'
@@ -40,8 +41,9 @@ export const timeOfDay = (hours) =>
  */
 export function makeRoom(
   holder,
-  { clock, bubble, words, drawn, lost, view, viewed, zoom = false },
+  { clock, bubble, words, drawn, lost, view, viewed, zoom = false, anime = false },
 ) {
+  setAnimeStyle(anime)
   const canvas = document.createElement('canvas')
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -57,6 +59,12 @@ export function makeRoom(
 
   const stage = makeStage(renderer, clock)
   const { scene } = stage
+  // A violet rim from behind, the way a drawn character is lit. Only in anime style.
+  const rim = new THREE.DirectionalLight('#b79cff', 0)
+  rim.position.set(-3.5, 3.2, -3.5)
+  scene.add(rim)
+  rim.intensity = anime ? 1.6 : 0
+  let styled = anime
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 80)
 
   let choice = 'clock'
@@ -76,15 +84,38 @@ export function makeRoom(
     if (time === 'night') return 'sleep'
     const table =
       time === 'day'
-        ? [['work', 4], ['walk', 3], ['read', 2], ['idle', 2], ['wave', 1], ['dance', 1], ['stretch', 1]]
-        : [['walk', 3], ['idle', 3], ['read', 2], ['dance', 2], ['wave', 1], ['spin', 1], ['stretch', 1]]
+        ? [
+            ['work', 4],
+            ['walk', 3],
+            ['read', 2],
+            ['idle', 2],
+            ['wave', 1],
+            ['dance', 1],
+            ['stretch', 1],
+          ]
+        : [
+            ['walk', 3],
+            ['idle', 3],
+            ['read', 2],
+            ['dance', 2],
+            ['wave', 1],
+            ['spin', 1],
+            ['stretch', 1],
+          ]
     return (lastMode = pick(table, lastMode))
   }
   let petLast = ''
   const petRoutine = () => {
     if (time === 'night') return 'idle'
     return (petLast = pick(
-      [['walk', 4], ['idle', 3], ['dance', 2], ['wave', 1], ['spin', 1], ['stretch', 1]],
+      [
+        ['walk', 4],
+        ['idle', 3],
+        ['dance', 2],
+        ['wave', 1],
+        ['spin', 1],
+        ['stretch', 1],
+      ],
       petLast,
     ))
   }
@@ -408,6 +439,16 @@ export function makeRoom(
     closeUp(on) {
       close = on
       size()
+      still()
+    },
+    /** Anime style: flat shadow bands and ink outlines, instead of soft plush shading. */
+    style(on) {
+      if (on === styled) return
+      styled = on
+      setAnimeStyle(on)
+      rim.intensity = on ? 1.6 : 0
+      resident.wear(resident.look)
+      pet.wear(pet.look)
       still()
     },
     /**

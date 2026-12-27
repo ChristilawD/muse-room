@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { makeArm, measureArm } from './arms.js'
 import { bending, fur } from './fur.js'
-import { finishOf } from './finishes.js'
+import { animeStyle, finishOf } from './finishes.js'
 import { isFur, shapeCharacter, shellsFor } from './shaping.js'
 import { bunch, sheet, tube } from './shapes.js'
 
@@ -312,6 +312,13 @@ export function makeFigure(c) {
         if (marked) mesh.material.vertexColors = true
         return mesh
       }
+      const inked = (inner, thickness) => {
+        if (!animeStyle() || ['glass', 'glow'].includes(material.finish)) return inner
+        const line = solid(g.clone(), finishOf.outline(thickness))
+        line.renderOrder = -1
+        if (g.morphAttributes.position) loose.push(line)
+        return bunch(inner, line)
+      }
       if (isFur(material)) {
         const { at, size, square } = c.face.skin ?? {}
         if (arm) arm.skin(g)
@@ -328,12 +335,14 @@ export function makeFigure(c) {
             ? { x: at[0], y: at[1], w: size[0], h: size[1], round: square }
             : undefined,
         })
+        object = inked(object, material.length * 0.7 + 0.0035)
       } else {
         object = drawn(solid(g, finishOf.material(material)))
         if (g.morphAttributes.position) loose.push(object)
         object.castShadow = !['glass', 'glow'].includes(material.finish)
         object.receiveShadow = object.castShadow
         if (material.finish === 'glass') object.renderOrder = 4
+        object = inked(object)
       }
     }
     homes[first.joint].add(object)

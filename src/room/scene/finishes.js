@@ -85,7 +85,35 @@ const glass = ({ colour, second = '#fff1cf' }) =>
       }`,
   })
 
+// Anime style: flat shadow bands and ink outlines, like a drawn character,
+// instead of soft plush shading. One switch for the whole room.
+let anime = false
+export const setAnimeStyle = (on) => (anime = !!on)
+export const animeStyle = () => anime
+let ramp
+/** The shadow bands: a few flat steps instead of a smooth gradient. */
+export const toonRamp = () => {
+  if (!ramp) {
+    ramp = new THREE.DataTexture(new Uint8Array([110, 165, 215, 255]), 4, 1, THREE.RedFormat)
+    ramp.minFilter = ramp.magFilter = THREE.NearestFilter
+    ramp.needsUpdate = true
+  }
+  return ramp
+}
+
 export const finishOf = {
+  /** An ink outline: the same shape pushed out along its normals, drawn from behind. */
+  outline(thickness = 0.0055) {
+    const material = new THREE.MeshBasicMaterial({ color: '#26202e', side: THREE.BackSide })
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n transformed += normal * ${thickness.toFixed(4)};`,
+      )
+    }
+    material.customProgramCacheKey = () => `outline ${thickness}`
+    return material
+  },
   /** How much of a shape one copy of the picture covers. */
   tile: ({ pattern }) => pattern?.size ?? 0.35,
   /** The painted picture for a material, for finishes that draw their own surface. */
@@ -121,6 +149,16 @@ export const finishOf = {
     if (m.finish === 'glass') return glass(m)
     if (m.finish === 'glow')
       return new THREE.MeshBasicMaterial({ color: m.colour, toneMapped: false })
+    if (anime && ['cloth', 'smooth', 'shiny'].includes(m.finish)) {
+      const map = m.pattern || m.finish === 'cloth' ? this.map(m) : null
+      return new THREE.MeshToonMaterial({
+        color: map ? '#ffffff' : m.colour,
+        map,
+        gradientMap: toonRamp(),
+        emissive: new THREE.Color(m.colour).multiplyScalar(0.06),
+        side: THREE.DoubleSide,
+      })
+    }
     if (m.finish === 'shiny' && !m.pattern)
       return new THREE.MeshPhysicalMaterial({
         color: m.colour,
