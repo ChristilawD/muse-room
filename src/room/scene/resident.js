@@ -337,6 +337,7 @@ export function makeResident(look, { routine = () => 'walk', calm = false } = {}
         go.spin = p * p * (3 - 2 * p) * Math.PI * 4
       }
       snap = 26
+      if (t > 9 + (at.since % 5)) enter('idle', now)
     } else if (at.mode === 'work') {
       // Types in bursts, and now and then looks up to think.
       const thinking = Math.sin(now * 0.37) > 0.8

@@ -94,6 +94,7 @@ export function makeRoom(
   const pet = makeResident(readCharacter(pip).character, { routine: petRoutine })
   pet.root.scale.setScalar(0.55)
   pet.root.position.set(-1.4, 0, 1.6)
+  pet.jump('walk', 0)
   scene.add(pet.root)
   const footing = stage.under(0, 0, 1.05, 0.95, 0.5)
   footing.position.y = 0.027
