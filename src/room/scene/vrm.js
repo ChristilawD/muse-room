@@ -121,8 +121,8 @@ export async function loadVRM(buffer) {
         set('rightUpperLeg', -swing)
         set('leftLowerLeg', Math.max(0, -Math.sin(t * 7)) * 0.7 * moving)
         set('rightLowerLeg', Math.max(0, Math.sin(t * 7)) * 0.7 * moving)
-        set('leftUpperArm', -swing * 0.7, 0, -1.25)
-        set('rightUpperArm', swing * 0.7, 0, 1.25)
+        set('leftUpperArm', 0, -swing * 0.7, -1.25)
+        set('rightUpperArm', 0, -swing * 0.7, 1.25)
         wantLift = Math.abs(Math.sin(t * 7)) * 0.02 * moving
       } else if (mode === 'wave') {
         set('rightUpperArm', 0, 0, 2.75)
@@ -163,10 +163,10 @@ export async function loadVRM(buffer) {
         set('head', 0.42, mode === 'read' ? Math.sin(t * 0.4) * 0.08 : 0)
         set('spine', 0.14)
         const type = mode === 'work' ? Math.sin(t * 11) * 0.06 : 0
-        set('leftUpperArm', -0.75 + type, 0, -0.55)
-        set('rightUpperArm', -0.75 - type, 0, 0.55)
-        set('leftLowerArm', -0.5, 0, -0.2)
-        set('rightLowerArm', -0.5, 0, 0.2)
+        set('leftUpperArm', 0, -0.85 + type, -0.55)
+        set('rightUpperArm', 0, 0.85 + type, 0.55)
+        set('leftLowerArm', 0, -0.55, -0.15)
+        set('rightLowerArm', 0, 0.55, 0.15)
       } else if (mode === 'sleep') {
         wantLie = 1
         set('leftUpperArm', 0, 0, -0.35)
@@ -177,8 +177,8 @@ export async function loadVRM(buffer) {
         set('chest', Math.sin(t * 1.6) * 0.02)
         set('hips', 0, 0, Math.sin(t * 0.8) * 0.025)
         set('head', Math.sin(t * 0.45) * 0.05, Math.sin(t * 0.6) * 0.2, Math.sin(t * 0.5) * 0.03)
-        set('leftUpperArm', Math.sin(t * 1.6) * 0.03, 0, -1.25)
-        set('rightUpperArm', Math.sin(t * 1.6) * 0.03, 0, 1.25)
+        set('leftUpperArm', 0, Math.sin(t * 1.6) * 0.04, -1.25)
+        set('rightUpperArm', 0, -Math.sin(t * 1.6) * 0.04, 1.25)
       }
 
       // Ease every bone towards where this mode wants it.
