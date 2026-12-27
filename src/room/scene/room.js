@@ -62,18 +62,36 @@ export function makeRoom(
   let choice = 'clock'
   let wants = 'routine'
   let time = timeOfDay(clock().hours)
-  let ambled = true
-  /** Works by day, potters about, and sleeps at night, unless asked for something. */
+  /** Weighted random choice, avoiding an immediate repeat. */
+  const pick = (table, last) => {
+    const options = table.filter(([mode]) => mode !== last)
+    let roll = Math.random() * options.reduce((sum, [, w]) => sum + w, 0)
+    for (const [mode, w] of options) if ((roll -= w) <= 0) return mode
+    return options[0][0]
+  }
+  let lastMode = ''
+  /** Works, wanders, waves and dances by day; sleeps at night, unless asked for something. */
   const routine = () => {
     if (wants !== 'routine') return wants
     if (time === 'night') return 'sleep'
-    ambled = time !== 'day' || !ambled
-    return ambled ? 'walk' : 'work'
+    const table =
+      time === 'day'
+        ? [['work', 4], ['walk', 3], ['idle', 2], ['wave', 1], ['dance', 1]]
+        : [['walk', 3], ['idle', 3], ['dance', 2], ['wave', 1], ['work', 1]]
+    return (lastMode = pick(table, lastMode))
+  }
+  let petLast = ''
+  const petRoutine = () => {
+    if (time === 'night') return 'idle'
+    return (petLast = pick(
+      [['walk', 4], ['idle', 3], ['dance', 2], ['wave', 1]],
+      petLast,
+    ))
   }
   const resident = makeResident(readCharacter(jolly).character, { routine })
   scene.add(resident.root)
   // Pip, the pet: small, calm, never takes the bed or chair from Sable.
-  const pet = makeResident(readCharacter(pip).character, { routine: () => 'walk', calm: true })
+  const pet = makeResident(readCharacter(pip).character, { routine: petRoutine })
   pet.root.scale.setScalar(0.55)
   pet.root.position.set(-1.4, 0, 1.6)
   scene.add(pet.root)

@@ -261,7 +261,7 @@ export function makeResident(look, { routine = () => 'walk', calm = false } = {}
       }
       if (now > at.next && !calm) {
         const next = routine()
-        at.next = now + 4
+        at.next = now + 3 + Math.random() * 7
         if (next !== 'idle') set(next, now)
       }
     } else if (at.mode === 'walk') {
