@@ -62,7 +62,7 @@ export function makeStage(renderer, clock) {
   const oak = mat({ map: P.wood(28, 60), roughness: 0.6 })
   const walnut = mat({ map: P.wood(20, 34), roughness: 0.55 })
   const cream = mat({ color: '#f3ead9' })
-  const brass = mat({ color: '#c99a4a', metalness: 0.75, roughness: 0.35 })
+  const brass = mat({ color: '#c9ccd6', metalness: 0.75, roughness: 0.35 })
   const dark = mat({ color: '#2b2d2c', roughness: 0.5 })
 
   /** A soft smudge under furniture, where little light reaches. */
@@ -91,7 +91,7 @@ export function makeStage(renderer, clock) {
     cast: false,
     turn: [-Math.PI / 2, 0, 0],
   })
-  const wallPaint = P.plaster('#a9bfae')
+  const wallPaint = P.plaster('#4a4458')
   wallPaint.wrapS = wallPaint.wrapT = THREE.RepeatWrapping
   const wallMat = mat({ map: wallPaint, roughness: 0.95 })
   add(block(0.18, H, W + 0.18, 0.015), wallMat, [-W / 2 - 0.09, H / 2, -0.09])
@@ -543,7 +543,7 @@ export function makeStage(renderer, clock) {
   // ---- The armchair, lamp and side table ----
   const chair = group(2.05, 0, -1.75, 0.35)
   under(2.05, -1.72, 1.75, 1.6, 0.5)
-  const plush = mat({ map: P.weave('#d49a45', [6, 6]), roughness: 1 })
+  const plush = mat({ map: P.weave('#5b4a7a', [6, 6]), roughness: 1 })
   add(block(1.02, 0.26, 0.86, 0.09), plush, [0, 0.3, 0], chair)
   add(block(0.7, 0.18, 0.7, 0.08), plush, [0, 0.47, 0.06], chair)
   add(block(1.0, 0.78, 0.24, 0.11), plush, [0, 0.66, -0.36], chair, { turn: [-0.14, 0, 0] })

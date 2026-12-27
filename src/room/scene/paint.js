@@ -128,13 +128,13 @@ export const rug = () =>
   paint(1024, 1024, (c, w) => {
     const m = w / 2
     const rings = [
-      ['#e9dcc3', 512],
-      ['#c96f4a', 470],
-      ['#e9dcc3', 440],
-      ['#e3b65f', 330],
-      ['#e9dcc3', 306],
-      ['#5f7f73', 170],
-      ['#e9dcc3', 146],
+      ['#2e2a3d', 512],
+      ['#8a7bb8', 470],
+      ['#2e2a3d', 440],
+      ['#c9ccd6', 330],
+      ['#2e2a3d', 306],
+      ['#5b4a7a', 170],
+      ['#f5e6b8', 146],
     ]
     for (const [colour, r] of rings) {
       c.fillStyle = colour
@@ -142,7 +142,7 @@ export const rug = () =>
       c.arc(m, m, r, 0, 7)
       c.fill()
     }
-    c.fillStyle = '#c96f4a'
+    c.fillStyle = '#f5e6b8'
     for (let i = 0; i < 28; i++) {
       const a = (i / 28) * Math.PI * 2
       c.beginPath()
