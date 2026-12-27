@@ -303,7 +303,8 @@ export function makeRoom(
   /** Follows a change of time or of what is wanted: by moving there, or at once in a still room. */
   function follow() {
     const mode = settle()
-    if (playing) resident.set(mode, now)
+    if (avatar) avatar.setMode(mode, now)
+    else if (playing) resident.set(mode, now)
     else resident.jump(mode === 'walk' ? 'idle' : mode, now)
     still()
   }
@@ -484,6 +485,7 @@ export function makeRoom(
       avatar.group.rotation.y = 0.35
       scene.add(avatar.group)
       resident.root.visible = false
+      avatar.setMode(settle(), now)
       still()
       return avatar.name
     },
